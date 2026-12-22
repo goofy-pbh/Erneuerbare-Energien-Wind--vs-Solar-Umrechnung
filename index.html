@@ -50,16 +50,31 @@ details.card>summary::after{content:"+";font-size:1.6rem;color:var(--mut)}detail
 footer{max-width:1080px;margin:auto;padding:0 16px 32px;color:var(--mut);font-size:.85rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
+<style>
+.tiles .card{display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;border-top-width:1px!important;border-top-color:var(--line)!important;--a:var(--wind)}
+.tiles .card:nth-child(2){--a:var(--pv)}.tiles .card:nth-child(3){--a:var(--agri)}
+.tiles .card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:var(--a)}
+.tiles .card{background:linear-gradient(180deg,color-mix(in srgb,var(--a) 13%,var(--card)),var(--card) 55%)}
+.tiles .card .ico{color:var(--a);width:76px;height:76px;padding:13px}.tiles .card b{margin-top:auto}.tiles .card:hover{outline-color:var(--a)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;text-align:center}
+.facts strong{display:block;font-size:2.6rem;letter-spacing:-.03em;line-height:1.2;color:var(--wind)}.facts div:nth-child(2) strong{color:var(--agri)}.facts div:nth-child(3) strong{color:var(--pv)}
+</style>
 </head>
 <body>
 <div class="top"><nav aria-label="Hauptmenü"><b>Energie &amp; Fläche</b><a href="index.html" aria-current="page">Start</a><a href="rechner.html">Vergleichsrechner</a><a href="standort.html">Standortcheck</a><a href="karte.html">Karte</a></nav></div>
-<header><svg class="land" viewBox="0 0 620 230" aria-hidden="true"><path d="M410 220V70"/><g class="spin"><circle cx="410" cy="70" r="55" stroke="none"/><path d="M410 70v-55M410 70l48 28M410 70l-48 28"/></g><path d="M530 220V108"/><g class="spin"><circle cx="530" cy="108" r="40" stroke="none"/><path d="M530 108v-40M530 108l35 20M530 108l-35 20"/></g><path d="M310 220V125"/><g class="spin"><circle cx="310" cy="125" r="32" stroke="none"/><path d="M310 125v-32M310 125l28 16M310 125l-28 16"/></g><path d="M0 220C150 190 330 225 620 205M40 196l22-28h60l-18 28zM130 196l20-28h60l-17 28zM220 198l16-28h55l-12 28z"/></svg><div><h1>Welcher Strom passt zu welchem Ort?</h1>Zwei Werkzeuge zu Wind, Solar und Gas.</div></header>
+<header><svg class="land" viewBox="0 0 620 230" aria-hidden="true"><path d="M410 220V70"/><g class="spin"><circle cx="410" cy="70" r="55" stroke="none"/><path d="M410 70v-55M410 70l48 28M410 70l-48 28"/></g><path d="M530 220V108"/><g class="spin"><circle cx="530" cy="108" r="40" stroke="none"/><path d="M530 108v-40M530 108l35 20M530 108l-35 20"/></g><path d="M310 220V125"/><g class="spin"><circle cx="310" cy="125" r="32" stroke="none"/><path d="M310 125v-32M310 125l28 16M310 125l-28 16"/></g><path d="M0 220C150 190 330 225 620 205M40 196l22-28h60l-18 28zM130 196l20-28h60l-17 28zM220 198l16-28h55l-12 28z"/></svg><div><h1>Welcher Strom passt zu welchem Ort?</h1>Drei Werkzeuge zu Wind, Solar und Gas: rechnen, vergleichen, auf der Karte entdecken.</div></header>
 <main>
 <div class="tiles">
 <a class="card" href="rechner.html"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 19 21 44h6L24 19M14 44h20M24 17V4M24 17l11 7M24 17l-11 7"/></svg><h2>Fläche und Kosten vergleichen</h2><p>Anzahl der Windräder wählen und sehen, was Solar oder Gas für den gleichen Strom an Fläche, Geld und CO₂ brauchen.</p><b>Zum Vergleichsrechner</b></a>
 <a class="card" href="standort.html"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg><h2>Günstigste Lösung am Standort</h2><p>Bundesland oder Nachbarland angeben und sehen, welche Erzeugung oder Mischung dort am günstigsten ist.</p><b>Zum Standortcheck</b></a>
-<a class="card" href="karte.html"><h2>Karte</h2><p>Regionen nach Kosten, Volllaststunden und Ausbaugrenzen vergleichen.</p><b>Zur Karte</b></a>
+<a class="card" href="karte.html"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 11l12-5 14 5 12-5v31l-12 5-14-5-12 5zM17 6v31M31 11v31"/></svg><h2>Karte</h2><p>Regionen nach Kosten, Volllaststunden und Ausbaugrenzen vergleichen.</p><b>Zur Karte</b></a>
 </div>
+<h2 style="margin-top:34px">Schon gewusst?</h2>
+<section class="card facts">
+<div><strong>ca. 4.900</strong>Haushalte kann ein 7,2-MW-Windrad an Land rechnerisch im Jahr versorgen (2.300 Volllaststunden, 3.400 kWh je Haushalt).</div>
+<div><strong>0,7</strong>Fußballfelder belegt es dauerhaft. Die Abstandsflächen bleiben nutzbar.</div>
+<div><strong>11 statt 490</strong>Gramm CO₂e je kWh: Wind an Land im Vergleich zum Gaskraftwerk, über den Lebenszyklus (IPCC).</div>
+</section>
 </main>
 <footer>Vereinfachtes Modell zur Orientierung, keine Planungsgrundlage. Annahmen und Quellen stehen auf den Unterseiten.</footer>
 </body>
