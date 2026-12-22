@@ -1,1 +1,1 @@
-# Erneuerbare-Energien-Wind--vs-Solar-Umrechnung
+# Erneuerbare-Energien-Wind-vs-Solar-Umrechnung
