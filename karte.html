@@ -54,12 +54,13 @@ footer{max-width:1080px;margin:auto;padding:0 16px 32px;color:var(--mut);font-si
 </head>
 <body>
 <div class="top"><nav aria-label="Hauptmenü"><b>Energie &amp; Fläche</b><a href="index.html">Start</a><a href="rechner.html">Vergleichsrechner</a><a href="standort.html">Standortcheck</a><a href="karte.html" aria-current="page">Karte</a></nav></div>
-<header><div><h1>Wind und Solar auf der Karte</h1>Ebene wählen und eine Region anklicken.</div></header>
+<header><svg class="land" viewBox="0 0 620 230" aria-hidden="true"><path d="M410 220V70"/><g class="spin"><circle cx="410" cy="70" r="55" stroke="none"/><path d="M410 70v-55M410 70l48 28M410 70l-48 28"/></g><path d="M530 220V108"/><g class="spin"><circle cx="530" cy="108" r="40" stroke="none"/><path d="M530 108v-40M530 108l35 20M530 108l-35 20"/></g><path d="M310 220V125"/><g class="spin"><circle cx="310" cy="125" r="32" stroke="none"/><path d="M310 125v-32M310 125l28 16M310 125l-28 16"/></g><path d="M0 220C150 190 330 225 620 205M40 196l22-28h60l-18 28zM130 196l20-28h60l-17 28zM220 198l16-28h55l-12 28z"/></svg><div><h1>Wind und Solar auf der Karte</h1>Ebene wählen und eine Region anklicken.</div></header>
 <main><section class="card">
 <label>Ebene <select id="layer"><option value="cheap">Günstigste Erzeugung</option><option value="wh">Volllaststunden Wind</option><option value="ph">Volllaststunden Solar</option><option value="mix">Beste Mischung: Windanteil</option><option value="lim">Ausbaugrenze Wind</option></select></label>
 <label><input type="checkbox" id="osm"> OpenStreetMap-Hintergrund laden</label>
 <div id="map" style="height:min(70vh,640px);border-radius:16px;background:var(--bg);color:#10262b"></div>
 <p id="legend"></p>
+<h2>Rangliste</h2><div id="ranking"></div>
 <small>Grenzen: Natural Earth (gemeinfrei), vereinfacht. Werte wie im Standortcheck, größtenteils grobe Schätzungen je Region. Beim Laden des Hintergrunds wird eure IP-Adresse an OpenStreetMap übertragen.</small></section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="grenzen.js"></script>
@@ -124,8 +125,14 @@ const geo=L.geoJSON(GEO,{style,onEachFeature:(f,l)=>{
   l.bindPopup(`<b>${n}</b><br>Günstigste Erzeugung: ${d.top[0]}, ${nf(d.top[1])} ct/kWh<br>Volllaststunden Wind: ${d.wh} h/Jahr<br>Volllaststunden Solar: ${d.ph} h/Jahr<br>Beste Mischung: ${d.mix} % Wind, ${d.solar} % Solar, ${nf(d.cost)} ct/kWh<br>Wind höchstens: ${d.lim} % des Bedarfs<br><a href="standort.html?r=${d.i}">Im Standortvergleich öffnen</a>`);
 }}).addTo(map);
 map.fitBounds([[45.5,2],[57.8,19]]);
+function ranking(k){
+  const val=d=>k==="cheap"?d.top[1]:d[k], unit=k==="cheap"?"ct/kWh":L_[k][0];
+  const list=Object.entries(DATA).filter(([n])=>!n.startsWith("Deutschland")).sort((a,b)=>k==="cheap"?val(a[1])-val(b[1]):val(b[1])-val(a[1]));
+  const max=Math.max(...list.map(([,d])=>val(d)));
+  $("#ranking").innerHTML=list.slice(0,8).map(([n,d],i)=>`<div class="bar" style="grid-template-columns:minmax(120px,210px) 1fr 130px"><span>${i+1}. ${n}</span><span><i style="width:${val(d)/max*100}%;background:${k==="cheap"?color(d,k):"rgb("+L_[k][3]+")"}"></i></span><span>${k==="cheap"?nf(val(d)):val(d)} ${unit}</span></div>`).join("");
+}
 function paint(){
-  const k=$("#layer").value; geo.setStyle(style);
+  const k=$("#layer").value; geo.setStyle(style); ranking(k);
   if(k==="cheap") $("#legend").innerHTML='<span style="color:var(--wind)">■</span> Wind an Land <span style="color:var(--pv)">■</span> Solar. Je kräftiger die Farbe, desto günstiger (ct/kWh).';
   else{const [u,a,b,rgb]=L_[k];$("#legend").innerHTML=`${a} ${u} <span style="display:inline-block;width:160px;height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(${rgb},.15),rgb(${rgb}))"></span> ${b} ${u}`}
 }
