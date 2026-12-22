@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Über uns</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<style>
+.team{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.team .card{text-align:center}
+.foto{width:150px;height:150px;margin:0 auto 14px;border-radius:50%;overflow:hidden;background:var(--bg);border:3px solid var(--wind);color:var(--wind);position:relative}
+.team .card+.card .foto{border-color:var(--pv);color:var(--pv)}
+.foto svg{width:100%;height:100%;padding:34px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body>
+<div class="top"><nav aria-label="Hauptmenü"><b>Hein Blöd &amp; Goofy</b><a href="index.html">Start</a><a href="rechner.html">Vergleichsrechner</a><a href="standort.html">Standortcheck</a><a href="karte.html">Karte</a><a href="methodik.html">Daten &amp; Methodik</a><a href="ueber-uns.html" aria-current="page">Über uns</a></nav></div>
+<header><div><h1>Zwei Flaschen für die Energiewende</h1>Wir sind Hein Blöd und Goofy, ein imaginäres Duo.</div></header>
+<main>
+<section class="card"><p>Ehrlich gesagt: Beim Programmieren sind wir beide absolute Flaschen. Diese Seite ist deshalb mit Hilfe von KI entstanden.</p>
+<p>Was wir aber wollen, wissen wir genau: <b>Die erneuerbaren Energien sollen ausgebaut werden.</b> Dafür machen wir uns stark, mit Zahlen zum Anfassen, Fußballfeldern statt Fachchinesisch und offen benannten Schätzungen.</p></section>
+<div class="team">
+<article class="card"><div class="foto"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 19 21 44h6L24 19M14 44h20M24 17V4M24 17l11 7M24 17l-11 7"/></svg><img src="team-1.jpg" alt="Bild von Hein Blöd" onerror="this.remove()"></div><h2>Hein Blöd</h2><p class="mut">Zuständig für Wind und dumme Fragen</p></article>
+<article class="card"><div class="foto"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="9"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6M10 10l4 4M34 34l4 4M38 10l-4 4M14 34l-4 4"/></svg><img src="team-2.jpg" alt="Bild von Goofy" onerror="this.remove()"></div><h2>Goofy</h2><p class="mut">Zuständig für Sonne und gute Laune</p></article>
+</div>
+</main>
+<footer>Vereinfachtes Modell zur Orientierung, keine Planungsgrundlage.</footer>
+</body>
+</html>

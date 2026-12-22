@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daten und Methodik</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top"><nav aria-label="Hauptmenü"><b>Hein Blöd &amp; Goofy</b><a href="index.html">Start</a><a href="rechner.html">Vergleichsrechner</a><a href="standort.html">Standortcheck</a><a href="karte.html">Karte</a><a href="methodik.html" aria-current="page">Daten &amp; Methodik</a><a href="ueber-uns.html">Über uns</a></nav></div>
+<header><div><h1>Daten und Methodik</h1>Was belegt ist, was geschätzt ist und was noch geprüft werden muss.</div></header>
+<main>
+<section class="card"><h2>Annahmen</h2><div style="overflow-x:auto"><table id="a"></table></div></section>
+<section class="card"><h2>Regionale Werte (Schätzungen)</h2><div style="overflow-x:auto"><table id="r"></table></div></section>
+</main>
+<footer>Stand: Dezember 2026. Vereinfachtes Modell zur Orientierung, keine Planungsgrundlage.</footer>
+<script src="daten.js"></script>
+<script>
+const row=(c,t="td")=>"<tr>"+c.map(x=>`<${t}>${x}</${t}>`).join("")+"</tr>";
+document.querySelector("#a").innerHTML=row(["Thema","Annahme","Quelle","Status"],"th")+ANNAHMEN.map(([t,a,q,s])=>row([t,a,q,`<span class="tag${s==="belegt"?" ok":" no"}">${s}</span>`])).join("");
+document.querySelector("#r").innerHTML=row(["Region","Wind an Land (h/Jahr)","Solar (h/Jahr)"],"th")+REG.map(r=>row(r)).join("");
+</script>
+</body>
+</html>
