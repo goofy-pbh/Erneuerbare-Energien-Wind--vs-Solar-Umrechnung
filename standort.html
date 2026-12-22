@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standortcheck: günstigste Stromerzeugung</title>
+<style>
+:root{--bg:#eef2f1;--card:#fff;--ink:#10262b;--mut:#566a6e;--line:#d3dedc;--wind:#1d6fb8;--pv:#c98200;--agri:#2f8a52;--gas:#8a5a9e;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0c171a;--card:#142327;--ink:#e6efee;--mut:#9ab0b3;--line:#294045;--wind:#63b0f0;--pv:#f2b33d;--agri:#5cc783;--gas:#c495db}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+header{background:linear-gradient(160deg,#0d3550,#14605a);color:#fff;padding:44px 16px 90px}
+header div,main{max-width:980px;margin:auto}h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;margin:0 0 10px;max-width:20ch}h2{margin:0 0 10px;font-size:1.3rem}
+main{padding:0 14px 40px;margin-top:-60px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 8px 24px #0001}
+input[type=range]{width:100%;accent-color:var(--wind)}input[type=number],select{font:inherit;padding:7px;width:120px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+select{width:auto}label{display:inline-block;margin:0 18px 10px 0}
+button{font:inherit;padding:7px 16px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.stats,.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.stats b{display:block;font-size:2rem;line-height:1.2}
+.stats div{border-top:4px solid var(--wind);padding-top:8px}.maps{margin-top:14px;align-items:start}.maps svg{width:100%;background:var(--bg);border-radius:8px}
+#chart{width:100%;touch-action:pan-y;cursor:crosshair;font-size:15px;fill:var(--mut)}.ico{width:64px;height:64px;padding:10px;border-radius:18px;display:block;margin-bottom:8px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;background:color-mix(in srgb,currentColor 14%,transparent)}
+.rotor{transform-origin:24px 17px;animation:spin 7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.rotor{animation:none}}
+.bar{display:grid;grid-template-columns:90px 1fr 100px;gap:10px;align-items:center;margin:10px 0}.bar i{display:inline-block;height:22px}.bar span:last-child{text-align:right}
+th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}table{width:100%;border-collapse:collapse;min-width:560px}
+small,.mut{color:var(--mut)}a{color:var(--wind)}summary{cursor:pointer}
+.nav{color:#fff}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.tiles a{color:var(--ink);text-decoration:none;border-top:5px solid var(--wind)}.tiles a+a{border-top-color:var(--pv)}.tiles a:hover,.tiles a:focus-visible{outline:2px solid var(--wind)}
+</style>
+</head>
+<body>
+<header><div><a class="nav" href="index.html">← Startseite</a><h1>Wo ist welcher Strom am günstigsten?</h1>Bis zu fünf Standorte nebeneinander vergleichen.</div></header>
+<main>
+<section class="card"><h2>Standorte</h2><div id="picks"></div>
+<button type="button" id="add">+ Standort hinzufügen</button></section>
+<section class="card" aria-live="polite"><h2>Vergleich</h2>
+<div style="overflow-x:auto"><table id="table"></table></div>
+<small>Stromgestehungskosten in ct je kWh, inklusive Finanzierung, neu gebaute Anlagen, Preisstand 2024. Grün hinterlegt: günstigste Einzellösung je Standort.</small></section>
+<section class="card"><h2>Günstigste Mischung über das Jahr</h2><p id="mix"></p>
+<p><label>Monatsverlauf für <select id="focus"></select></label></p>
+<label for="w">Anteil Wind: <b id="wl"></b></label><input type="range" id="w" min="0" max="100" step="5">
+<svg id="months" viewBox="0 0 640 260" role="img" aria-label="Monatliche Erzeugung aus Wind und Solar im Vergleich zum Bedarf" style="width:100%;fill:currentColor;font-size:14px"></svg>
+<small><span style="color:var(--wind)">■</span> Wind <span style="color:var(--pv)">■</span> Solar <span style="color:var(--gas)">■</span> Gas als Lückenfüller. Gestrichelt: Bedarf. Balken über der Linie sind Überschuss.</small></section>
+<section class="card"><h2>So wird gerechnet</h2><ul>
+<li>Kosten und Finanzierung nach <a href="https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/DE2024_ISE_Studie_Stromgestehungskosten_Erneuerbare_Energien.pdf">Fraunhofer ISE 2024</a> (mittlere Investition). Gas: 38 €/MWh, 80 € je t CO₂, 4.000 Volllaststunden.</li>
+<li>Solar mit Batterie: Aufschlag von 3 ct/kWh, grob aus den ISE-Spannen abgeleitet.</li>
+<li>Mischung: Wind und Solar erzeugen übers Jahr so viel wie der Bedarf. Fehlmengen in einzelnen Monaten liefert Gas, Überschüsse verfallen. Die Hälfte des Solarstroms läuft über Batterien.</li>
+<li><b>Grenzen:</b> Volllaststunden je Region und Monatsprofile sind eigene Schätzwerte. Der Bedarf ist gleichmäßig angenommen. Flauten von Stunden oder Tagen, Netzkosten, Stromimporte und die verfügbare Fläche fehlen.</li></ul></section>
+<script>
+const REG=[["Deutschland (Durchschnitt)",2300,1000],["Baden-Württemberg",1900,1100],["Bayern",1900,1100],["Berlin",2000,980],["Brandenburg",2200,1000],["Bremen",2500,930],["Hamburg",2400,920],["Hessen",2000,1000],["Mecklenburg-Vorpommern",2500,980],["Niedersachsen",2500,940],["Nordrhein-Westfalen",2100,950],["Rheinland-Pfalz",2100,1040],["Saarland",2000,1050],["Sachsen",2100,1010],["Sachsen-Anhalt",2200,1000],["Schleswig-Holstein",2900,950],["Thüringen",2100,990],["Dänemark",3000,980],["Niederlande",2600,960],["Belgien",2300,970],["Luxemburg",2000,990],["Frankreich",2200,1150],["Schweiz",1700,1150],["Österreich",2200,1080],["Tschechien",2000,1020],["Polen",2300,990]];
+const $=q=>document.querySelector(q), nf=x=>x.toLocaleString("de-DE",{minimumFractionDigits:1,maximumFractionDigits:1});
+// Stromgestehungskosten in ct/kWh: Annuität aus Investition plus Betrieb, geteilt durch Volllaststunden
+const lcoe=(capex,opex,v,zins,jahre,h)=>((capex*zins/(1-(1+zins)**-jahre)+opex)/h+v)*100;
+const SEA=["Deutschland (Durchschnitt)","Mecklenburg-Vorpommern","Niedersachsen","Schleswig-Holstein","Dänemark","Niederlande","Belgien","Frankreich","Polen"];
+const WM=[12,11,10,8,6.5,6,6,6,7,8.5,9,10], PM=[2.5,4.5,8.5,11.5,13,13.5,13,11.5,9.5,6.5,3.5,2.5];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+let c;
+function costs(id){
+  const [name,wh,ph]=REG[id];
+  const gas=lcoe(1100,20,.005+.038/.6+.201/.6*.08,.064,30,4000);
+  const list=[["Wind an Land",lcoe(1600,32,.007,.039,25,wh),"--wind"],["Solarpark",lcoe(800,13.3,0,.035,30,ph),"--pv"],["Solar auf großen Dächern",lcoe(1250,21.5,0,.035,30,ph),"--pv"],["Agri-PV",lcoe(1300,15,0,.035,30,ph),"--agri"],["Gaskraftwerk",gas,"--gas"]];
+  list.push(["Solarpark mit Batterie",list[1][1]+3,"--pv"]);
+  if(SEA.includes(name)) list.push(["Wind auf See",lcoe(2800,39,.008,.06,25,3500),"--wind"]);
+  return {name,list:list.sort((a,b)=>a[1]-b[1]),wind:list.find(x=>x[0]==="Wind an Land")[1],pv:list.find(x=>x[0]==="Solarpark")[1],gas};
+}
+// Mischung mit Windanteil w (0 bis 1): Monatswerte in Einheiten des Jahresbedarfs
+function mix(w){
+  const m=WM.map((x,i)=>[w*x/sum(WM),(1-w)*PM[i]/sum(PM)]);
+  const gap=sum(m.map(([a,b])=>Math.max(0,1/12-a-b)));
+  return {m,gap,cost:w*c.wind+(1-w)*(c.pv+1.5)+gap*c.gas};
+}
+const best=()=>Array.from({length:21},(_,i)=>i*5).reduce((a,b)=>mix(b/100).cost<mix(a/100).cost?b:a);
+function chart(){
+  const w=+$("#w").value, {m,gap,cost}=mix(w/100), Y=v=>230-v*1300;
+  $("#wl").textContent=`${w} %, Solar ${100-w} %`;
+  let h="";
+  m.forEach(([a,b],i)=>{
+    const x=14+i*52, g=Math.max(0,1/12-a-b);
+    [[0,a,"--wind"],[a,b,"--pv"],[a+b,g,"--gas"]].forEach(([u,v,col])=>h+=`<rect x="${x}" y="${Y(u+v)}" width="40" height="${v*1300}" fill="var(${col})"/>`);
+    h+=`<text x="${x+20}" y="250" text-anchor="middle">${"JFMAMJJASOND"[i]}</text>`;
+  });
+  $("#months").innerHTML=h+`<line x1="8" x2="636" y1="${Y(1/12)}" y2="${Y(1/12)}" stroke="currentColor" stroke-dasharray="5"/>`;
+  const o=best();
+  $("#mix").innerHTML=`Am günstigsten: <b>${o} % Wind und ${100-o} % Solar</b> mit rund ${nf(mix(o/100).cost)} ct/kWh. Eure Auswahl: <b>${nf(cost)} ct/kWh</b>, davon fehlen ${nf(gap*100)} % des Jahresbedarfs und kommen aus Gas.`;
+}
+let sel=[1,17], focus=0; // Start: Baden-Württemberg und Dänemark
+const TECH=["Wind an Land","Wind auf See","Solarpark","Solarpark mit Batterie","Solar auf großen Dächern","Agri-PV","Gaskraftwerk"];
+const opts=v=>REG.map((r,i)=>`<option value="${i}"${i===v?" selected":""}>${r[0]}</option>`).join("");
+
+function update(){
+  $("#picks").innerHTML=sel.map((v,i)=>`<label>Standort ${i+1}<br><select data-i="${i}">${opts(v)}</select>${sel.length>1?` <button type="button" data-del="${i}" aria-label="Standort ${i+1} entfernen">×</button>`:""}</label>`).join("");
+  $("#add").hidden=sel.length>=5;
+  const all=sel.map(id=>{c=costs(id);const o=best();return {...c,o,m:mix(o/100)}});
+  const row=(label,f)=>`<tr><th>${label}</th>${all.map(x=>f(x)).join("")}</tr>`;
+  $("#table").innerHTML=row("",x=>`<th>${x.name}</th>`)+
+    TECH.map(t=>row(t,x=>{const e=x.list.find(l=>l[0]===t);return e?`<td${x.list[0]===e?' style="background:color-mix(in srgb,var(--agri) 25%,transparent);font-weight:700"':""}>${nf(e[1])}</td>`:"<td>–</td>"})).join("")+
+    row("Beste Mischung Wind / Solar",x=>`<td><b>${x.o} / ${100-x.o} %</b></td>`)+
+    row("Kosten der Mischung",x=>`<td><b>${nf(x.m.cost)}</b></td>`)+
+    row("Davon aus Gas",x=>`<td>${nf(x.m.gap*100)} % des Stroms</td>`);
+  focus=Math.min(focus,sel.length-1);
+  $("#focus").innerHTML=sel.map((v,i)=>`<option value="${i}"${i===focus?" selected":""}>${REG[v][0]}</option>`).join("");
+  show();
+}
+function show(){c=costs(sel[focus]);$("#w").value=best();chart()}
+
+$("#add").addEventListener("click",()=>{sel.push(0);update()});
+$("#picks").addEventListener("change",e=>{sel[+e.target.dataset.i]=+e.target.value;update()});
+$("#picks").addEventListener("click",e=>{const d=e.target.dataset.del;if(d!==undefined){e.preventDefault();sel.splice(+d,1);update()}});
+$("#focus").addEventListener("change",()=>{focus=+$("#focus").value;show()});
+$("#w").addEventListener("input",chart);
+update();
+</script>
+</main>
+</body>
+</html>
