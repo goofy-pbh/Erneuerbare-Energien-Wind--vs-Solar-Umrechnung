@@ -4,55 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wind, Solar und Gas: Fläche und Kosten</title>
-<style>
-:root{--bg:#eef2f1;--card:#fff;--ink:#10262b;--mut:#566a6e;--line:#d3dedc;--wind:#1d6fb8;--pv:#c98200;--agri:#2f8a52;--gas:#8a5a9e;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#0c171a;--card:#142327;--ink:#e6efee;--mut:#9ab0b3;--line:#294045;--wind:#63b0f0;--pv:#f2b33d;--agri:#5cc783;--gas:#c495db}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
-header{background:linear-gradient(160deg,#0d3550,#14605a);color:#fff;padding:44px 16px 90px}
-header div,main{max-width:980px;margin:auto}h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.1;margin:0 0 10px;max-width:20ch}h2{margin:0 0 10px;font-size:1.3rem}
-main{padding:0 14px 40px;margin-top:-60px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 8px 24px #0001}
-input[type=range]{width:100%;accent-color:var(--wind)}input[type=number],select{font:inherit;padding:7px;width:120px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
-select{width:auto}label{display:inline-block;margin:0 18px 10px 0}
-button{font:inherit;padding:7px 16px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:99px;cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--card)}
-.stats,.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.stats b{display:block;font-size:2rem;line-height:1.2}
-.stats div{border-top:4px solid var(--wind);padding-top:8px}.maps{margin-top:14px;align-items:start}.maps svg{width:100%;background:var(--bg);border-radius:8px}
-#chart{width:100%;touch-action:pan-y;cursor:crosshair;font-size:15px;fill:var(--mut)}.ico{width:64px;height:64px;padding:10px;border-radius:18px;display:block;margin-bottom:8px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;background:color-mix(in srgb,currentColor 14%,transparent)}
-.rotor{transform-origin:24px 17px;animation:spin 7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.rotor{animation:none}}
-.bar{display:grid;grid-template-columns:90px 1fr 100px;gap:10px;align-items:center;margin:10px 0}.bar i{display:inline-block;height:22px}.bar span:last-child{text-align:right}
-th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}table{width:100%;border-collapse:collapse;min-width:560px}
-small,.mut{color:var(--mut)}a{color:var(--wind)}summary{cursor:pointer}
-</style>
-<style>
-/* Designschicht */
-:root{--r:20px;--shadow:0 1px 2px #0b23290f,0 12px 32px #0b232914}
-html{scroll-behavior:smooth}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
-.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.top nav{max-width:1080px;margin:auto;display:flex;gap:6px;align-items:center;padding:10px 14px;flex-wrap:wrap}.top b{margin-right:auto}
-.top a{color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;font-size:.92rem}.top a:hover{background:var(--bg)}.top a[aria-current]{background:var(--ink);color:var(--card)}
-header{position:relative;overflow:hidden;padding:64px 16px 118px;background:radial-gradient(circle at 85% 10%,#f5b94255,transparent 38%),linear-gradient(135deg,#071f33,#0d4a57 55%,#1b7a5c)}
-header>div{position:relative;z-index:1;max-width:1040px}h1{font-size:clamp(2.1rem,5.5vw,3.5rem);letter-spacing:-.035em;max-width:18ch}h2{letter-spacing:-.02em}
-.land{position:absolute;right:0;bottom:0;width:min(620px,90%);opacity:.3;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round}
-.spin{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
-main{max-width:1080px;position:relative;z-index:2}
-.card{border-radius:var(--r);padding:clamp(18px,3.5vw,32px);box-shadow:var(--shadow);margin-bottom:22px}
-input[type=number],select{border-radius:12px;padding:10px 12px;transition:border-color .15s}input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
-input[type=range]{height:28px}input[type=checkbox]{accent-color:var(--wind);width:18px;height:18px;vertical-align:-3px}
-button{padding:9px 18px;transition:background .15s,transform .15s}button:hover{transform:translateY(-1px)}
-.stats div{background:var(--bg);border:0;border-radius:16px;padding:18px}.stats b{font-size:2.3rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--wind)}
-.maps>div{background:var(--bg);border-radius:16px;padding:16px}.maps svg:not(.ico){background:var(--card)}
-.bar{padding:4px 0}.bar i{border-radius:99px;transition:width .5s ease}.bar span:nth-child(2){background:var(--bg);border-radius:99px;overflow:hidden;line-height:0}
-table{font-variant-numeric:tabular-nums}tr:hover td{background-color:color-mix(in srgb,var(--wind) 7%,transparent)}
-details.card>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}details.card>summary h2{margin:0;font-size:1.1rem}
-details.card>summary::after{content:"+";font-size:1.6rem;color:var(--mut)}details.card[open]>summary::after{content:"–"}
-.tiles a{position:relative;transition:transform .2s,box-shadow .2s;border-top-width:1px!important}.tiles a:hover{transform:translateY(-5px);box-shadow:0 20px 48px #0b232930}
-.tiles .ico{color:var(--wind)}.tiles a+a .ico{color:var(--pv)}.tiles b{display:inline-block;margin-top:6px;padding:9px 18px;border-radius:99px;background:var(--ink);color:var(--card)}
-footer{max-width:1080px;margin:auto;padding:0 16px 32px;color:var(--mut);font-size:.85rem}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="top"><nav aria-label="Hauptmenü"><b>Energie &amp; Fläche</b><a href="index.html">Start</a><a href="rechner.html" aria-current="page">Vergleichsrechner</a><a href="standort.html">Standortcheck</a><a href="karte.html">Karte</a></nav></div>
-<header><svg class="land" viewBox="0 0 620 230" aria-hidden="true"><path d="M410 220V70"/><g class="spin"><circle cx="410" cy="70" r="55" stroke="none"/><path d="M410 70v-55M410 70l48 28M410 70l-48 28"/></g><path d="M530 220V108"/><g class="spin"><circle cx="530" cy="108" r="40" stroke="none"/><path d="M530 108v-40M530 108l35 20M530 108l-35 20"/></g><path d="M310 220V125"/><g class="spin"><circle cx="310" cy="125" r="32" stroke="none"/><path d="M310 125v-32M310 125l28 16M310 125l-28 16"/></g><path d="M0 220C150 190 330 225 620 205M40 196l22-28h60l-18 28zM130 196l20-28h60l-17 28zM220 198l16-28h55l-12 28z"/></svg><div><h1>Wind, Solar oder Gas: Fläche und Kosten für den gleichen Strom</h1>Verschiebt den Regler und vergleicht in Fußballfeldern (105 × 68 m).</div></header>
+<div class="top"><nav aria-label="Hauptmenü"><b>Hein Blöd &amp; Goofy</b><a href="index.html">Start</a><a href="rechner.html" aria-current="page">Vergleichsrechner</a><a href="standort.html">Standortcheck</a><a href="karte.html">Karte</a><a href="methodik.html">Daten &amp; Methodik</a></nav></div>
+<header><div><h1>Wind, Solar oder Gas: Fläche und Kosten für den gleichen Strom</h1>Verschiebt den Regler und vergleicht in Fußballfeldern (105 × 68 m).</div></header>
 <main>
 <form class="card" id="form" onsubmit="return false">
 <label for="n">Anzahl Windräder (Stück)</label> <input type="number" id="n" min="1" max="1000" value="10">
@@ -95,10 +52,10 @@ footer{max-width:1080px;margin:auto;padding:0 16px 32px;color:var(--mut);font-si
 <p>Im Stromnetz müssen Erzeugung und Verbrauch jederzeit gleich sein. Entscheidend ist also nicht nur, wie viel Strom eine Anlage liefert, sondern auch wann.</p>
 <div style="overflow-x:auto"><table>
 <tr><th></th><th>Wind an Land</th><th>Wind auf See</th><th>Solar / Agri-PV</th><th>Gas (GuD)</th></tr>
-<tr><th>Auf Abruf verfügbar</th><td>●○○<br>wetterabhängig</td><td>●○○<br>wetterabhängig</td><td>●○○<br>nur bei Licht</td><td>●●●<br>regelbar</td></tr>
-<tr><th>Gleichmäßigkeit</th><td>●●○<br>mehr im Winter</td><td>●●○<br>stetiger als an Land</td><td>●○○<br>Mittagsspitze, wenig im Winter</td><td>●●●<br>planbar</td></tr>
-<tr><th>Hilfe bei Dunkelflaute</th><td>○○○</td><td>○○○</td><td>○○○</td><td>●●●</td></tr>
-<tr><th>Stützung von Spannung und Frequenz</th><td>●●○<br>über Umrichter</td><td>●●○<br>über Umrichter</td><td>●●○<br>über Umrichter</td><td>●●●<br>rotierende Masse</td></tr>
+<tr><th>Auf Abruf verfügbar</th><td><span class="tag no">gering</span><br>wetterabhängig</td><td><span class="tag no">gering</span><br>wetterabhängig</td><td><span class="tag no">gering</span><br>nur bei Licht</td><td><span class="tag ok">hoch</span><br>regelbar</td></tr>
+<tr><th>Gleichmäßigkeit</th><td><span class="tag">mittel</span><br>mehr im Winter</td><td><span class="tag">mittel</span><br>stetiger als an Land</td><td><span class="tag no">gering</span><br>Mittagsspitze, wenig im Winter</td><td><span class="tag ok">hoch</span><br>planbar</td></tr>
+<tr><th>Hilfe bei Dunkelflaute</th><td><span class="tag no">keine</span></td><td><span class="tag no">keine</span></td><td><span class="tag no">keine</span></td><td><span class="tag ok">hoch</span></td></tr>
+<tr><th>Stützung von Spannung und Frequenz</th><td><span class="tag">mittel</span><br>über Umrichter</td><td><span class="tag">mittel</span><br>über Umrichter</td><td><span class="tag">mittel</span><br>über Umrichter</td><td><span class="tag ok">hoch</span><br>rotierende Masse</td></tr>
 </table></div>
 <p><b>So werden Wind und Solar netzdienlicher:</b></p>
 <ul>
@@ -106,7 +63,7 @@ footer{max-width:1080px;margin:auto;padding:0 16px 32px;color:var(--mut);font-si
 <li>Batteriespeicher verschieben die Mittagsspitze in den Abend. Lange Flauten überbrücken sie nicht.</li>
 <li>Netzbildende Umrichter, flexible Verbraucher und Netzausbau helfen zusätzlich.</li>
 </ul>
-<small>Die Punkte sind eine vereinfachte, eigene Einordnung und keine Messwerte. Netzkosten sind nicht enthalten, Speicherkosten nur, wenn ein Speicher ausgewählt ist.</small></section>
+<small>Die Einstufungen sind eine vereinfachte, eigene Einordnung und keine Messwerte. Netzkosten sind nicht enthalten, Speicherkosten nur, wenn ein Speicher ausgewählt ist.</small></section>
 <details class="card"><summary><h2>Warum braucht ein Windpark so viel Fläche?</h2></summary>
 <p>Hinter einem Windrad ist der Wind schwächer und verwirbelt (Nachlauf). Steht das nächste Rad zu dicht, erzeugt es weniger Strom und wird stärker belastet. Empfohlen werden etwa <b>5 Rotordurchmesser Abstand in Hauptwindrichtung und 3 quer dazu</b> (<a href="https://www.bundestag.de/resource/blob/1201288/WD-5-035-26.pdf">Bundestag WD 5-035/26</a>). Bei 172 m Rotor sind das 860 m und 516 m.</p>
 <svg viewBox="0 0 320 150" width="100%" style="max-width:420px" role="img" aria-label="Schema: Abstand 5 Rotordurchmesser in Windrichtung, 3 quer dazu" fill="currentColor" font-size="12">
@@ -155,6 +112,7 @@ footer{max-width:1080px;margin:auto;padding:0 16px 32px;color:var(--mut);font-si
 </details>
 </main>
 <footer>Vereinfachtes Modell zur Orientierung, keine Planungsgrundlage. Annahmen und Quellen stehen auf den Unterseiten.</footer>
+<script src="daten.js"></script>
 <script>
 // Interpolation auf logarithmischer Skala, außerhalb der Grenzen konstant
 const lerp=(x,x1,y1,x2,y2)=>y1+(y2-y1)*Math.min(1,Math.max(0,Math.log(x/x1)/Math.log(x2/x1)));
@@ -166,10 +124,8 @@ const PV=[["Solarpark",10,1,"--pv"],["Agri-PV",14,.1,"--agri"]];
 const $=s=>document.querySelector(s), v=id=>+$("#"+id).value||0;
 const nf=(x,d=0)=>x.toLocaleString("de-DE",{maximumFractionDigits:d});
 // [Region, Volllaststunden Wind an Land, Volllaststunden Solar] – grobe Schätzwerte
-const REG=[["Deutschland (Durchschnitt)",2300,1000],["Baden-Württemberg",1900,1100],["Bayern",1900,1100],["Berlin",2000,980],["Brandenburg",2200,1000],["Bremen",2500,930],["Hamburg",2400,920],["Hessen",2000,1000],["Mecklenburg-Vorpommern",2500,980],["Niedersachsen",2500,940],["Nordrhein-Westfalen",2100,950],["Rheinland-Pfalz",2100,1040],["Saarland",2000,1050],["Sachsen",2100,1010],["Sachsen-Anhalt",2200,1000],["Schleswig-Holstein",2900,950],["Thüringen",2100,990],["Dänemark",3000,980],["Niederlande",2600,960],["Belgien",2300,970],["Luxemburg",2000,990],["Frankreich",2200,1150],["Schweiz",1700,1150],["Österreich",2200,1080],["Tschechien",2000,1020],["Polen",2300,990]];
 const F=7140;let mode=0,cm=0;
 // CAPEX €/kW [günstig, mittel, teuer], OPEX fix €/kW und Jahr, OPEX variabel €/kWh (Fraunhofer ISE 2024)
-const K={on:[[1300,1600,1900],32,.007],off:[[2200,2800,3400],39,.008],pv:[[700,800,900],13.3,0],agri:[[900,1300,1700],15,0],gas:[[900,1100,1300],20,.005]};
 const rot='<g class="rotor"><path d="M24 17V4M24 17l11 7M24 17l-11 7"/></g>';
 const ICON=[`<path d="M24 19 21 44h6L24 19M14 44h20"/>${rot}<circle cx="24" cy="17" r="2.5"/>`,
 '<circle cx="35" cy="11" r="5"/><path d="M35 2v1M44 11h-1M42 4l-1 1M10 22h28l5 17H5zM24 22v17M8 30h32M24 39v6M16 45h16"/>',
