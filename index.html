@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Wind, Solar und Gas: Fläche und Kosten</title>
+<title>Energie und Fläche</title>
 <style>
 :root{--bg:#eef2f1;--card:#fff;--ink:#10262b;--mut:#566a6e;--line:#d3dedc;--wind:#1d6fb8;--pv:#c98200;--agri:#2f8a52;--gas:#8a5a9e;color-scheme:light dark}
 @media(prefers-color-scheme:dark){:root{--bg:#0c171a;--card:#142327;--ink:#e6efee;--mut:#9ab0b3;--line:#294045;--wind:#63b0f0;--pv:#f2b33d;--agri:#5cc783;--gas:#c495db}}
@@ -21,214 +21,16 @@ button{font:inherit;padding:7px 16px;border:1px solid var(--line);background:non
 .bar{display:grid;grid-template-columns:90px 1fr 100px;gap:10px;align-items:center;margin:10px 0}.bar i{display:inline-block;height:22px}.bar span:last-child{text-align:right}
 th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}table{width:100%;border-collapse:collapse;min-width:560px}
 small,.mut{color:var(--mut)}a{color:var(--wind)}summary{cursor:pointer}
+.nav{color:#fff}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.tiles a{color:var(--ink);text-decoration:none;border-top:5px solid var(--wind)}.tiles a+a{border-top-color:var(--pv)}.tiles a:hover,.tiles a:focus-visible{outline:2px solid var(--wind)}
 </style>
 </head>
 <body>
-<header><div><h1>Wind, Solar oder Gas: Fläche und Kosten für den gleichen Strom</h1>Verschiebt den Regler und vergleicht in Fußballfeldern (105 × 68 m).</div></header>
+<header><div><h1>Welcher Strom passt zu welchem Ort?</h1>Zwei Werkzeuge zu Wind, Solar und Gas.</div></header>
 <main>
-<form class="card" id="form" onsubmit="return false">
-<label for="n">Anzahl Windräder</label> <input type="number" id="n" min="1" max="1000" value="10">
-<input type="range" id="slider" min="1" max="100" value="10" aria-label="Anzahl Windräder">
-<label>Standort <select id="ort"><option value="on">Onshore (je 7,2 MW)</option><option value="off">Offshore (je 15 MW)</option></select></label>
-<label><input type="checkbox" id="sk" checked> Anlagengröße berücksichtigen</label>
-<label>Investitionskosten <select id="preis"><option value="0">günstig</option><option value="1" selected>mittel</option><option value="2">teuer</option></select></label>
-<details><summary>Annahmen anpassen</summary>
-<label>Gaspreis €/MWh<br><input type="number" id="gas" min="0" value="38"></label>
-<label>CO₂-Preis €/t<br><input type="number" id="co2" min="0" value="80"></label>
-<label>Volllaststunden Gas<br><input type="number" id="gh" min="1" value="4000"></label>
-<label>kW je Windrad<br><input type="number" id="kw" min="1" value="7200"></label>
-<label>Windpark m² je kW<br><input type="number" id="wa" min="0" step="any" value="24"></label>
-<label>Volllaststunden Wind<br><input type="number" id="wh" min="1" value="2300"></label>
-<label>kWh je Haushalt und Jahr<br><input type="number" id="hh" min="1" value="3400"></label>
-</details>
-</form>
-<section class="card stats" id="stats" aria-live="polite"></section>
-<section class="card"><h2>Flächen im Maßstab</h2>
-<button type="button" data-m="0" aria-pressed="true">Gesamtfläche</button> <button type="button" data-m="1" aria-pressed="false">Der Nutzung entzogen</button>
-<div class="maps" id="maps"></div></section>
-<section class="card"><h2>Was kostet das?</h2>
-<button type="button" data-c="0" aria-pressed="true">Investition (CAPEX)</button> <button type="button" data-c="1" aria-pressed="false">Betrieb pro Jahr (OPEX)</button> <button type="button" data-c="2" aria-pressed="false">Summe über 25 Jahre</button>
-<div id="costs"></div>
-<small>Preisstand 2024, ohne Zinsen, Netzausbau, Speicher und Rückbau. Beim Gaskraftwerk enthält der Betrieb Brennstoff und CO₂. Wind und Solar liefern wetterabhängig, Gas ist regelbar.</small></section>
-<section class="card"><h2>Wie wächst die Fläche mit der Anzahl?</h2>
-<p class="mut" id="tip"></p><svg id="chart" viewBox="0 0 640 320" role="img" aria-label="Fläche in Fußballfeldern für 1 bis 100 Windräder"></svg>
-<small>Mit Maus oder Finger ablesen, klicken übernimmt die Anzahl. Die Auswahl oben (gesamt oder entzogen) gilt auch hier.</small></section>
-<section class="card"><h2>CO₂-Belastung</h2>
-<p>Gezählt wird der ganze Lebenszyklus: Herstellung, Bau, Betrieb und Rückbau. Auch Wind und Solar sind also nicht ganz CO₂-frei. Die Balken zeigen Tonnen CO₂-Äquivalente pro Jahr für den gleichen Strom.</p>
-<div id="co2bars" aria-live="polite"></div>
-<p id="saved"></p>
-<small>Medianwerte in g CO₂e je kWh nach IPCC, 5. Sachstandsbericht (2014), Anhang III: Wind an Land 11, auf See 12, Freiflächen-PV 48, Gas-und-Dampf-Kraftwerk 490. Für Agri-PV ist der PV-Wert angesetzt. Moderne PV-Module liegen vermutlich niedriger.</small></section>
-
-<section class="card"><h2>Netzdienlichkeit</h2>
-<p>Im Stromnetz müssen Erzeugung und Verbrauch jederzeit gleich sein. Entscheidend ist also nicht nur, wie viel Strom eine Anlage liefert, sondern auch wann.</p>
-<div style="overflow-x:auto"><table>
-<tr><th></th><th>Wind an Land</th><th>Wind auf See</th><th>Solar / Agri-PV</th><th>Gas (GuD)</th></tr>
-<tr><th>Auf Abruf verfügbar</th><td>●○○<br>wetterabhängig</td><td>●○○<br>wetterabhängig</td><td>●○○<br>nur bei Licht</td><td>●●●<br>regelbar</td></tr>
-<tr><th>Gleichmäßigkeit</th><td>●●○<br>mehr im Winter</td><td>●●○<br>stetiger als an Land</td><td>●○○<br>Mittagsspitze, wenig im Winter</td><td>●●●<br>planbar</td></tr>
-<tr><th>Hilfe bei Dunkelflaute</th><td>○○○</td><td>○○○</td><td>○○○</td><td>●●●</td></tr>
-<tr><th>Stützung von Spannung und Frequenz</th><td>●●○<br>über Umrichter</td><td>●●○<br>über Umrichter</td><td>●●○<br>über Umrichter</td><td>●●●<br>rotierende Masse</td></tr>
-</table></div>
-<p><b>So werden Wind und Solar netzdienlicher:</b></p>
-<ul>
-<li>Beide kombinieren, weil Solar vor allem im Sommer und Wind vor allem im Winter liefert.</li>
-<li>Batteriespeicher verschieben die Mittagsspitze in den Abend. Lange Flauten überbrücken sie nicht.</li>
-<li>Netzbildende Umrichter, flexible Verbraucher und Netzausbau helfen zusätzlich.</li>
-</ul>
-<small>Die Punkte sind eine vereinfachte, eigene Einordnung und keine Messwerte. Die Zusatzkosten für Speicher und Netz sind in der Kostenrechnung nicht enthalten.</small></section>
-<section class="card"><h2>Warum braucht ein Windpark so viel Fläche?</h2>
-<p>Hinter einem Windrad ist der Wind schwächer und verwirbelt (Nachlauf). Steht das nächste Rad zu dicht, erzeugt es weniger Strom und wird stärker belastet. Empfohlen werden etwa <b>5 Rotordurchmesser Abstand in Hauptwindrichtung und 3 quer dazu</b> (<a href="https://www.bundestag.de/resource/blob/1201288/WD-5-035-26.pdf">Bundestag WD 5-035/26</a>). Bei 172 m Rotor sind das 860 m und 516 m.</p>
-<svg viewBox="0 0 320 150" width="100%" style="max-width:420px" role="img" aria-label="Schema: Abstand 5 Rotordurchmesser in Windrichtung, 3 quer dazu" fill="currentColor" font-size="12">
-<text x="4" y="14">Wind →</text>
-<g stroke="currentColor" stroke-width="4"><path d="M70 30v24M250 30v24M70 108v24"/></g>
-<path d="M78 42H242M70 60v42" stroke="currentColor" stroke-dasharray="4" fill="none"/>
-<text x="160" y="34" text-anchor="middle">5 × Rotor = 860 m</text><text x="80" y="86">3 × Rotor = 516 m</text>
-</svg>
-<p>Die Fläche dazwischen ist <b>nicht verbaut</b>. An Land bleiben nur Fundament, Kranstellfläche und Zufahrt dauerhaft belegt, rund 0,5 ha oder 0,7 Fußballfelder je Anlage. Dazwischen kann weiter Landwirtschaft stattfinden.</p>
-
-</section>
-<section class="card"><h2>Wird die Fläche effizienter, wenn mehrere Räder nebeneinander stehen?</h2>
-<p id="row"></p>
-<ul>
-<li><b>Ein großer Park</b> spart nicht automatisch Fläche: Jedes Rad im Inneren braucht seinen Abstand. Rein geometrisch wären es bei 5 × 3 Rotordurchmessern sogar rund 62 Felder je 7,2-MW-Rad.</li>
-<li><b>Kleine oder schmale Parks</b> kommen mit weniger aus, weil Randanlagen auch vom Wind über den Nachbarflächen profitieren. Deshalb liegen reale Durchschnittswerte niedriger, hier 2,4 ha je MW.</li>
-<li><b>Gemeinsam nutzen</b> lassen sich Zufahrten und Netzanschluss. Auch Solarmodule zwischen den Windrädern sind möglich (Hybridpark).</li>
-</ul>
-
-</section>
-<section class="card"><h2>Was ändert sich mit der Anlagengröße?</h2>
-<ul>
-<li><b>Windabstände:</b> Faktor 0,8 bis 3 Räder (viele Randanlagen), 1,0 bei 10 Rädern, steigend auf 1,3 ab 80 Rädern (Verschattung im Inneren großer Parks).</li>
-<li><b>Solarpark:</b> Faktor 1,2 bis 1 MWp (Zaun, Wege und Randstreifen wiegen schwerer), 1,0 bei 10 MWp, 0,95 ab 100 MWp.</li>
-<li><b>Wechselrichter und Trafos:</b> stehen innerhalb der Anlagenfläche und sind dort schon enthalten. Eine Trafostation je Windrad braucht nur etwa 2 m² (<a href="https://dserver.bundestag.de/btd/19/191/1919112.pdf">Bundestag Drs. 19/19112</a>).</li>
-<li><b>Umspannwerk:</b> über 20 MW zusätzlich 1 ha je angefangene 100 MW, an Land und bei Solar.</li>
-</ul>
-<p class="mut">Die Faktoren und die Umspannwerksfläche sind vereinfachte eigene Annahmen zur Veranschaulichung, keine Planungswerte.</p>
-
-</section>
-<section class="card"><h2>Annahmen und Quellen</h2>
-<ul>
-<li><b>Kosten:</b> <a href="https://www.ise.fraunhofer.de/content/dam/ise/de/documents/publications/studies/DE2024_ISE_Studie_Stromgestehungskosten_Erneuerbare_Energien.pdf">Fraunhofer ISE, Stromgestehungskosten, Juli 2024</a>. CAPEX in €/kW: Wind an Land 1.300–1.900, auf See 2.200–3.400, Solarpark 700–900, Agri-PV 900–1.700, Gas-und-Dampf-Kraftwerk (GuD) 900–1.300. „Mittel“ ist die Mitte der Spanne.</li>
-<li><b>Stromgestehungskosten laut derselben Studie (ct/kWh, inkl. Finanzierung):</b> Wind an Land 4,3–9,2; auf See 5,5–10,3; Freiflächen-PV 4,1–6,9; Agri-PV 5,2–11,9; GuD 10,9–18,1.</li>
-<li><b>Gaskraftwerk:</b> Gaspreis 38 €/MWh, CO₂ 75–90 €/t (angesetzt 80), Wirkungsgrad 60 % nach ISE. 4.000 Volllaststunden, 0,2 m²/kW Fläche und 0,201 t CO₂ je MWh Gas sind eigene Annahmen. Gasförderung und Leitungen fehlen in der Fläche.</li>
-<li><b>Wind an Land:</b> 2,4 ha/MW inkl. Abstände (Fraunhofer IEE 2022, zitiert in <a href="https://www.bundestag.de/resource/blob/1201288/WD-5-035-26.pdf">Bundestag WD 5-035/26</a>).</li>
-<li><b>Offshore:</b> 10 MW/km², angelehnt an eine <a href="https://www.lobbyregister.bundestag.de/media/b4/ae/662402/Stellungnahme-Gutachten-SG2512180109.pdf">Stellungnahme zur Leistungsdichte</a>.</li>
-<li><b>PV-Freifläche:</b> ca. 1 ha/MW (<a href="https://www.umweltbundesamt.de/themen/klima-energie/erneuerbare-energien/photovoltaik/photovoltaik-freiflaechenanlagen">Umweltbundesamt</a>).</li>
-<li><b>PV-Module:</b> ca. 24 % Wirkungsgrad (<a href="https://www.solarserver.de/2026/03/04/photovoltaik-neue-topcon-solarmodule-von-trinasolar/">TOPCon 2026</a>).</li>
-<li><b>Haushalt:</b> 3.400 kWh pro Jahr, gerundet nach <a href="https://www.enpal.de/strom/durchschnittsverbrauch">Angabe zum Statistischen Bundesamt (Sekundärquelle)</a>.</li>
-<li><b>Dauerhaft belegt:</b> Wind an Land ca. 0,5 ha je Anlage (<a href="https://www.enbw.com/unternehmen/themen/windkraft/windkraft-faktencheck/bodenversiegelung.html">EnBW</a>). Agri-PV höchstens ca. 10 % Flächenverlust (DIN SPEC 91434, Kategorie I).</li>
-<li><b>Eigene Schätzwerte:</b> Fläche für Agri-PV, Fundamentfläche auf See und alle Volllaststunden.</li>
-</ul>
-</section>
+<div class="tiles">
+<a class="card" href="rechner.html"><h2>Fläche und Kosten vergleichen</h2><p>Anzahl der Windräder wählen und sehen, was Solar oder Gas für den gleichen Strom an Fläche, Geld und CO₂ brauchen.</p><b>Zum Vergleichsrechner</b></a>
+<a class="card" href="standort.html"><h2>Günstigste Lösung am Standort</h2><p>Bundesland oder Nachbarland angeben und sehen, welche Erzeugung oder Mischung dort am günstigsten ist.</p><b>Zum Standortcheck</b></a>
+</div>
 </main>
-<script>
-// Interpolation auf logarithmischer Skala, außerhalb der Grenzen konstant
-const lerp=(x,x1,y1,x2,y2)=>y1+(y2-y1)*Math.min(1,Math.max(0,Math.log(x/x1)/Math.log(x2/x1)));
-const fWind=n=>n<=10?lerp(n,3,.8,10,1):lerp(n,10,1,80,1.3);
-const fPV=mwp=>mwp<=10?lerp(mwp,1,1.2,10,1):lerp(mwp,10,1,100,.95);
-// Umspannwerk: ab über 20 MW, angenommen 1 ha je angefangene 100 MW
-const uw=mw=>mw>20?Math.ceil(mw/100)*10000:0;
-const PV=[["Solarpark",10,1,"--pv"],["Agri-PV",14,.1,"--agri"]];
-const $=s=>document.querySelector(s), v=id=>+$("#"+id).value||0;
-const nf=(x,d=0)=>x.toLocaleString("de-DE",{maximumFractionDigits:d});
-const F=7140;let mode=0,cm=0;
-// CAPEX €/kW [günstig, mittel, teuer], OPEX fix €/kW und Jahr, OPEX variabel €/kWh (Fraunhofer ISE 2024)
-const K={on:[[1300,1600,1900],32,.007],off:[[2200,2800,3400],39,.008],pv:[[700,800,900],13.3,0],agri:[[900,1300,1700],15,0],gas:[[900,1100,1300],20,.005]};
-const rot='<g class="rotor"><path d="M24 17V4M24 17l11 7M24 17l-11 7"/></g>';
-const ICON=[`<path d="M24 19 21 44h6L24 19M14 44h20"/>${rot}<circle cx="24" cy="17" r="2.5"/>`,
-'<circle cx="35" cy="11" r="5"/><path d="M35 2v1M44 11h-1M42 4l-1 1M10 22h28l5 17H5zM24 22v17M8 30h32M24 39v6M16 45h16"/>',
-'<path d="M5 16 39 7l4 7L9 23zM12 22v22M37 16v28M24 44V31M24 36c-7 0-8-6-8-6s8-1 8 6M24 33c0-7 8-7 8-7s0 8-8 7M6 44h36"/>',
-'<path d="M5 44h38M8 44V27l10 6v-6l10 6v11M31 44V12h7v32M34 7c0-4 6-2 7-5M14 39h2M22 39h2"/>'];
-const icon=(j,c)=>`<svg class="ico" viewBox="0 0 48 48" style="color:var(${c});width:64px;background-color:color-mix(in srgb,var(${c}) 14%,transparent)" aria-hidden="true">${ICON[j]}</svg>`;
-const eur=x=>x>=1e9?nf(x/1e9,2)+" Mrd. €":nf(x/1e6,1)+" Mio. €";
-
-// liefert je Variante [Name, Gesamtfläche, entzogene Fläche, Farbe, MW]
-function model(n){
-  const on=$("#ort").value==="on", sk=$("#sk").checked, kw=n*v("kw"), kwh=kw*v("wh");
-  const U=sk&&on?uw(kw/1000):0;
-  const p=v("preis"), cost=(k,cap,e)=>[cap*K[k][0][p],cap*K[k][1]+e*K[k][2]];
-  const rows=[["Windpark",kw*v("wa")*(sk?fWind(n):1)+U,n*(on?5000:1500)+U,"--wind",kw/1000,...cost(on?"on":"off",kw,kwh),0]];
-  for(const [name,a,ant,c] of PV){
-    const mwp=kwh/1000/1000, base=mwp*1000*a*(sk?fPV(mwp):1), u=sk?uw(mwp):0;
-    rows.push([name,base+u,base*ant+u,c,mwp,...cost(name==="Solarpark"?"pv":"agri",mwp*1000,kwh),0]);
-  }
-  // Gas: 0,2 m²/kW, Wirkungsgrad 60 %, 0,201 t CO₂ je MWh Erdgas
-  const gk=kwh/(v("gh")||4000), mwhGas=kwh/1000/.6, t=mwhGas*.201, g=cost("gas",gk,kwh);
-  rows.push(["Gaskraftwerk",gk*.2,gk*.2,"--gas",gk/1000,g[0],g[1]+mwhGas*v("gas")+t*v("co2"),t]);
-  return {rows,kwh};
-}
-
-function costs(rows){
-  const val=r=>[r[5],r[6],r[5]+25*r[6]][cm], max=Math.max(...rows.map(val))||1;
-  $("#costs").innerHTML=rows.map(r=>{
-    const parts=cm===2?[[r[5],1],[25*r[6],.5]]:[[val(r),1]];
-    return `<div class="bar"><span>${r[0]}</span><span style="display:flex">${parts.map(([x,o])=>`<i style="width:${x/max*100}%;background:var(${r[3]});opacity:${o}"></i>`).join("")}</span><span><b>${eur(val(r))}</b></span></div>`}).join("")
-    +(cm===2?"<small>Kräftig: Investition. Hell: 25 Jahre Betrieb.</small><br>":"");
-}
-
-function co2(rows,kwh){
-  const g=[$("#ort").value==="on"?11:12,48,48,490], t=g.map(x=>kwh*x/1e6);
-  $("#co2bars").innerHTML=rows.map((r,i)=>`<div class="bar"><span>${r[0]}</span><span><i style="width:${t[i]/t[3]*100}%;background:var(${r[3]})"></i></span><span><b>${nf(t[i])} t</b></span></div>`).join("");
-  $("#saved").innerHTML=`Der Windpark spart gegenüber dem Gaskraftwerk rund <b>${nf(t[3]-t[0])} t CO₂e pro Jahr</b>.`;
-}
-
-function draw(){
-  const n=Math.max(1,v("n")), {rows,kwh}=model(n), k=mode+1;
-  $("#slider").value=n;
-  $("#stats").innerHTML=[[nf(kwh/1000),"MWh Strom pro Jahr"],[nf(kwh/(v("hh")||3400)),"Haushalte (Jahresbilanz)"],[nf(rows[0][1]/F),"Fußballfelder Windpark, davon "+nf(rows[0][2]/F,1)+" dauerhaft belegt"]]
-    .map(([a,b])=>`<div><b>${a}</b>${b}</div>`).join("");
-  const side=Math.sqrt(Math.max(...rows.map(r=>r[1])))||1;
-  $("#maps").innerHTML=rows.map(([name,t,e,c,mw,,,co2],j)=>{
-    const q=Math.sqrt([t,e][mode])/side*200, o=Math.sqrt(t)/side*200;
-    return `<div>${icon(j,c)}<b>${name}</b><br><small>${nf(mw,1)} ${j===1||j===2?"MWp":"MW"}, ${co2?nf(co2)+" t CO₂ pro Jahr":"kein CO₂ im Betrieb"}</small><svg viewBox="0 0 200 200" role="img" aria-label="${name}">
-    <rect y="${200-o}" width="${o}" height="${o}" fill="none" stroke="var(${c})" stroke-dasharray="4"/>
-    <rect y="${200-q}" width="${q}" height="${q}" fill="var(${c})" opacity=".85"/></svg>
-    <b>${nf([t,e][mode]/F,1)}</b> Fußballfelder<br><small>${nf([t,e][mode]/1e6,2)} km²</small></div>`}).join("");
-  $("#row").innerHTML=n<2?"Bei einem einzelnen Rad gibt es keinen Nachbarn, zu dem Abstand nötig wäre.":
-    `Eure ${nf(n)} Räder in einer Reihe quer zum Wind wären etwa <b>${nf((n-1)*3*($("#ort").value==="on"?172:236)/1000,1)} km</b> lang (3 Rotordurchmesser Abstand).`;
-  costs(rows);
-  co2(rows,kwh);
-  chart(n);
-}
-
-let data=[];
-function chart(sel){
-  data=Array.from({length:100},(_,i)=>model(i+1).rows);
-  const max=Math.max(...data[99].map(r=>r[mode+1]))/F||1;
-  const X=n=>60+(n-1)/99*565, Y=f=>280-f/max*250;
-  let h="";
-  for(let i=0;i<=4;i++){const f=max*i/4;h+=`<line x1="60" x2="625" y1="${Y(f)}" y2="${Y(f)}" stroke="var(--line)"/><text x="54" y="${Y(f)+5}" text-anchor="end">${nf(f)}</text>`}
-  for(const n of [1,25,50,75,100]) h+=`<text x="${X(n)}" y="302" text-anchor="middle">${n}</text>`;
-  h+=`<text x="342" y="318" text-anchor="middle">Windräder</text>`;
-  data[0].forEach((r,j)=>h+=`<polyline fill="none" stroke="var(${r[3]})" stroke-width="3" points="${data.map((d,i)=>X(i+1)+","+Y(d[j][mode+1]/F)).join(" ")}"/>`);
-  h+=`<line id="guide" x1="${X(Math.min(sel,100))}" x2="${X(Math.min(sel,100))}" y1="30" y2="280" stroke="currentColor" stroke-dasharray="4"/>`;
-  $("#chart").innerHTML=h; tip(Math.min(sel,100));
-}
-function tip(n){
-  $("#tip").innerHTML=`Bei ${n} Windrädern: `+data[n-1].map(r=>`<span style="color:var(${r[3]})">●</span> ${r[0]} <b>${nf(r[mode+1]/F,1)}</b>`).join(" &nbsp; ")+" Felder";
-}
-function at(e){
-  const b=$("#chart").getBoundingClientRect(), x=(e.clientX-b.left)/b.width*640;
-  return Math.round(Math.min(100,Math.max(1,(x-60)/565*99+1)));
-}
-$("#chart").addEventListener("pointermove",e=>{const n=at(e),x=60+(n-1)/99*565;$("#guide").setAttribute("x1",x);$("#guide").setAttribute("x2",x);tip(n)});
-$("#chart").addEventListener("click",e=>{$("#n").value=at(e);draw()});
-$("#slider").addEventListener("input",()=>{$("#n").value=v("slider");draw()});
-$("#ort").addEventListener("change",()=>{
-  const on=$("#ort").value==="on";
-  $("#kw").value=on?7200:15000; $("#wa").value=on?24:100; $("#wh").value=on?2300:3500; draw();
-});
-for(const id of ["n","kw","wa","wh","hh","sk","preis","gas","co2","gh"]) $("#"+id).addEventListener("input",draw);
-document.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{
-  mode=+b.dataset.m;
-  document.querySelectorAll("[data-m]").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  draw();
-}));
-document.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{
-  cm=+b.dataset.c;
-  document.querySelectorAll("[data-c]").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  draw();
-}));
-draw();
-</script>
 </body>
 </html>
