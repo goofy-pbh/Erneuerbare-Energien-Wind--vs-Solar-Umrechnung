@@ -23,14 +23,43 @@ th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var
 small,.mut{color:var(--mut)}a{color:var(--wind)}summary{cursor:pointer}
 .nav{color:#fff}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}.tiles a{color:var(--ink);text-decoration:none;border-top:5px solid var(--wind)}.tiles a+a{border-top-color:var(--pv)}.tiles a:hover,.tiles a:focus-visible{outline:2px solid var(--wind)}
 </style>
+<style>
+/* Designschicht */
+:root{--r:20px;--shadow:0 1px 2px #0b23290f,0 12px 32px #0b232914}
+html{scroll-behavior:smooth}body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top nav{max-width:1080px;margin:auto;display:flex;gap:6px;align-items:center;padding:10px 14px;flex-wrap:wrap}.top b{margin-right:auto}
+.top a{color:var(--ink);text-decoration:none;padding:7px 14px;border-radius:99px;font-size:.92rem}.top a:hover{background:var(--bg)}.top a[aria-current]{background:var(--ink);color:var(--card)}
+header{position:relative;overflow:hidden;padding:64px 16px 118px;background:radial-gradient(circle at 85% 10%,#f5b94255,transparent 38%),linear-gradient(135deg,#071f33,#0d4a57 55%,#1b7a5c)}
+header>div{position:relative;z-index:1;max-width:1040px}h1{font-size:clamp(2.1rem,5.5vw,3.5rem);letter-spacing:-.035em;max-width:18ch}h2{letter-spacing:-.02em}
+.land{position:absolute;right:0;bottom:0;width:min(620px,90%);opacity:.3;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round}
+.spin{transform-box:fill-box;transform-origin:center;animation:spin 9s linear infinite}
+main{max-width:1080px;position:relative;z-index:2}
+.card{border-radius:var(--r);padding:clamp(18px,3.5vw,32px);box-shadow:var(--shadow);margin-bottom:22px}
+input[type=number],select{border-radius:12px;padding:10px 12px;transition:border-color .15s}input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--wind);outline-offset:2px}
+input[type=range]{height:28px}input[type=checkbox]{accent-color:var(--wind);width:18px;height:18px;vertical-align:-3px}
+button{padding:9px 18px;transition:background .15s,transform .15s}button:hover{transform:translateY(-1px)}
+.stats div{background:var(--bg);border:0;border-radius:16px;padding:18px}.stats b{font-size:2.3rem;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--wind)}
+.maps>div{background:var(--bg);border-radius:16px;padding:16px}.maps svg:not(.ico){background:var(--card)}
+.bar{padding:4px 0}.bar i{border-radius:99px;transition:width .5s ease}.bar span:nth-child(2){background:var(--bg);border-radius:99px;overflow:hidden;line-height:0}
+table{font-variant-numeric:tabular-nums}tr:hover td{background-color:color-mix(in srgb,var(--wind) 7%,transparent)}
+details.card>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}details.card>summary h2{margin:0;font-size:1.1rem}
+details.card>summary::after{content:"+";font-size:1.6rem;color:var(--mut)}details.card[open]>summary::after{content:"–"}
+.tiles a{position:relative;transition:transform .2s,box-shadow .2s;border-top-width:1px!important}.tiles a:hover{transform:translateY(-5px);box-shadow:0 20px 48px #0b232930}
+.tiles .ico{color:var(--wind)}.tiles a+a .ico{color:var(--pv)}.tiles b{display:inline-block;margin-top:6px;padding:9px 18px;border-radius:99px;background:var(--ink);color:var(--card)}
+footer{max-width:1080px;margin:auto;padding:0 16px 32px;color:var(--mut);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
-<header><div><h1>Welcher Strom passt zu welchem Ort?</h1>Zwei Werkzeuge zu Wind, Solar und Gas.</div></header>
+<div class="top"><nav aria-label="Hauptmenü"><b>Energie &amp; Fläche</b><a href="index.html" aria-current="page">Start</a><a href="rechner.html">Vergleichsrechner</a><a href="standort.html">Standortcheck</a></nav></div>
+<header><svg class="land" viewBox="0 0 620 230" aria-hidden="true"><path d="M410 220V70"/><g class="spin"><circle cx="410" cy="70" r="55" stroke="none"/><path d="M410 70v-55M410 70l48 28M410 70l-48 28"/></g><path d="M530 220V108"/><g class="spin"><circle cx="530" cy="108" r="40" stroke="none"/><path d="M530 108v-40M530 108l35 20M530 108l-35 20"/></g><path d="M310 220V125"/><g class="spin"><circle cx="310" cy="125" r="32" stroke="none"/><path d="M310 125v-32M310 125l28 16M310 125l-28 16"/></g><path d="M0 220C150 190 330 225 620 205M40 196l22-28h60l-18 28zM130 196l20-28h60l-17 28zM220 198l16-28h55l-12 28z"/></svg><div><h1>Welcher Strom passt zu welchem Ort?</h1>Zwei Werkzeuge zu Wind, Solar und Gas.</div></header>
 <main>
 <div class="tiles">
-<a class="card" href="rechner.html"><h2>Fläche und Kosten vergleichen</h2><p>Anzahl der Windräder wählen und sehen, was Solar oder Gas für den gleichen Strom an Fläche, Geld und CO₂ brauchen.</p><b>Zum Vergleichsrechner</b></a>
-<a class="card" href="standort.html"><h2>Günstigste Lösung am Standort</h2><p>Bundesland oder Nachbarland angeben und sehen, welche Erzeugung oder Mischung dort am günstigsten ist.</p><b>Zum Standortcheck</b></a>
+<a class="card" href="rechner.html"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 19 21 44h6L24 19M14 44h20M24 17V4M24 17l11 7M24 17l-11 7"/></svg><h2>Fläche und Kosten vergleichen</h2><p>Anzahl der Windräder wählen und sehen, was Solar oder Gas für den gleichen Strom an Fläche, Geld und CO₂ brauchen.</p><b>Zum Vergleichsrechner</b></a>
+<a class="card" href="standort.html"><svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg><h2>Günstigste Lösung am Standort</h2><p>Bundesland oder Nachbarland angeben und sehen, welche Erzeugung oder Mischung dort am günstigsten ist.</p><b>Zum Standortcheck</b></a>
 </div>
 </main>
+<footer>Vereinfachtes Modell zur Orientierung, keine Planungsgrundlage. Annahmen und Quellen stehen auf den Unterseiten.</footer>
 </body>
 </html>
